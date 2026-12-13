@@ -44,7 +44,7 @@ fun LiquidGlassCard(
     shape: Shape = RoundedCornerShape(24.dp),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    GlassPanel(modifier = modifier, shape = shape) {
+    GlassPanel(modifier = modifier, shape = shape, innerHighlight = true) {
         Column(
             modifier = Modifier.padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),

@@ -25,6 +25,7 @@ internal fun LiteGlassSurface(
     modifier: Modifier = Modifier,
     shape: Shape,
     enhanced: Boolean = false,
+    innerHighlight: Boolean = false,
     content: @androidx.compose.runtime.Composable BoxScope.() -> Unit,
 ) {
     val palette = LocalGlassPalette.current
@@ -52,6 +53,18 @@ internal fun LiteGlassSurface(
                     radius = size.minDimension * 0.8f,
                 ),
             )
+            if (innerHighlight && !enhanced) {
+                drawRect(
+                    brush = Brush.linearGradient(
+                        colors = listOf(
+                            Color.White.copy(alpha = 0.18f),
+                            Color.Transparent,
+                        ),
+                        start = Offset.Zero,
+                        end = Offset(size.width * 0.68f, size.height * 0.62f),
+                    ),
+                )
+            }
         }
         GlassEdgeOverlay(shape, Modifier.fillMaxSize(), enhanced)
         content()
