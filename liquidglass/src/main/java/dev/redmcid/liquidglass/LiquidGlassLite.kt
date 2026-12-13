@@ -42,6 +42,16 @@ internal fun LiteGlassSurface(
                     1f to palette.highlight.copy(alpha = if (palette.isDark) 0.08f else 0.18f),
                 ),
             )
+            drawRect(
+                Brush.radialGradient(
+                    colors = listOf(
+                        Color.White.copy(alpha = if (palette.isDark) 0.12f else 0.22f),
+                        Color.Transparent,
+                    ),
+                    center = Offset(size.width * 0.12f, size.height * 0.08f),
+                    radius = size.minDimension * 0.8f,
+                ),
+            )
         }
         GlassEdgeOverlay(shape, Modifier.fillMaxSize(), enhanced)
         content()

@@ -138,7 +138,7 @@ private fun GlassSliderThumb(isDark: Boolean) {
             color = if (isDark) {
                 Color(0xFF17191D).copy(alpha = 0.74f)
             } else {
-                Color.White.copy(alpha = 0.32f)
+                Color(0xFF66758C).copy(alpha = 0.55f)
             },
             cornerRadius = radius,
         )
