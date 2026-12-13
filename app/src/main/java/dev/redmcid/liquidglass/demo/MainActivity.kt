@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,6 +51,11 @@ private fun LiquidGlassDemo() {
     var themeMode by remember { mutableStateOf(GlassThemeMode.SYSTEM) }
     var isPlaying by remember { mutableStateOf(false) }
     var volume by remember { mutableFloatStateOf(0.68f) }
+    val useDarkBackground = when (themeMode) {
+        GlassThemeMode.SYSTEM -> isSystemInDarkTheme()
+        GlassThemeMode.LIGHT -> false
+        GlassThemeMode.DARK -> true
+    }
 
     LiquidGlassTheme(LiquidGlassConfig(tier = tier, themeMode = themeMode)) {
         Box(
@@ -57,12 +63,11 @@ private fun LiquidGlassDemo() {
                 .fillMaxSize()
                 .background(
                     Brush.linearGradient(
-                        listOf(
-                            Color(0xFFFFC5D8),
-                            Color(0xFFB9D8FF),
-                            Color(0xFFD8C8FF),
-                            Color(0xFFFFE1B8),
-                        ),
+                        if (useDarkBackground) {
+                            listOf(Color(0xFF202226), Color(0xFF3C3F44), Color(0xFF25272B))
+                        } else {
+                            listOf(Color(0xFFD9DADD), Color(0xFFF1F1F2), Color(0xFFD3D5D8))
+                        },
                     ),
                 ),
         ) {
@@ -70,7 +75,10 @@ private fun LiquidGlassDemo() {
                 Modifier
                     .align(Alignment.TopEnd)
                     .padding(top = 80.dp, end = 18.dp)
-                    .background(Color.White.copy(alpha = 0.22f), MaterialTheme.shapes.extraLarge)
+                    .background(
+                        (if (useDarkBackground) Color.White else Color.Black).copy(alpha = 0.08f),
+                        MaterialTheme.shapes.extraLarge,
+                    )
                     .padding(52.dp),
             )
             Column(
@@ -141,7 +149,11 @@ private fun LiquidGlassDemo() {
                     }
                     Spacer(Modifier.height(6.dp))
                     Text("Volume ${(volume * 100).toInt()}%", fontSize = 13.sp)
-                    LiquidGlassSlider(value = volume, onValueChange = { volume = it })
+                    LiquidGlassSlider(
+                        value = volume,
+                        onValueChange = { volume = it },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
 
                 LiquidGlassButton(
