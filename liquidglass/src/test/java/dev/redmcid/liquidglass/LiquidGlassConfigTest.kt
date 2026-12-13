@@ -17,4 +17,11 @@ class LiquidGlassConfigTest {
         assertEquals(GlassTier.LITE, resolveGlassTier(GlassTier.BASIC, 30))
         assertEquals(GlassTier.BASIC, resolveGlassTier(GlassTier.BASIC, 31))
     }
+
+    @Test
+    fun innerRimInsetStaysWithinSmallCanvasBounds() {
+        assertEquals(1.5f, safeInnerRimInset(100f, 20f, 1.5f), 0f)
+        assertEquals(0.25f, safeInnerRimInset(10f, 1f, 1.5f), 0f)
+        assertEquals(0f, safeInnerRimInset(0f, 10f, 1.5f), 0f)
+    }
 }
