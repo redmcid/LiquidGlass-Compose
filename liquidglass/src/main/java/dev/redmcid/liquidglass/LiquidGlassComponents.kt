@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -78,6 +79,7 @@ fun LiquidGlassTopBar(
 }
 
 /** A glass slider with a translucent accent and specular rim. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LiquidGlassSlider(
     value: Float,
