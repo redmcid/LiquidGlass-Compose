@@ -10,6 +10,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -47,16 +48,31 @@ internal fun GlassEdgeOverlay(
     val palette = LocalGlassPalette.current
     Canvas(modifier) {
         val outline = shape.createOutline(size, layoutDirection, this)
-        drawOutline(
-            outline = outline,
-            brush = Brush.linearGradient(
-                0f to palette.highlight.copy(alpha = 0.72f),
-                0.48f to Color.White.copy(alpha = 0.28f),
-                0.78f to palette.highlight.copy(alpha = 0.46f),
-                1f to Color.White.copy(alpha = 0.82f),
-            ),
-            style = Stroke(width = 1.2.dp.toPx()),
+        val edgeBrush = Brush.linearGradient(
+            0f to palette.highlight.copy(alpha = 0.72f),
+            0.48f to Color.White.copy(alpha = 0.28f),
+            0.78f to palette.highlight.copy(alpha = 0.46f),
+            1f to Color.White.copy(alpha = 0.82f),
         )
+        val edgeStyle = Stroke(width = 1.2.dp.toPx())
+        when (outline) {
+            is Outline.Rectangle -> drawRect(
+                brush = edgeBrush,
+                topLeft = outline.rect.topLeft,
+                size = outline.rect.size,
+                style = edgeStyle,
+            )
+            is Outline.Rounded -> drawRoundRect(
+                brush = edgeBrush,
+                roundRect = outline.roundRect,
+                style = edgeStyle,
+            )
+            is Outline.Generic -> drawPath(
+                path = outline.path,
+                brush = edgeBrush,
+                style = edgeStyle,
+            )
+        }
         drawRect(
             brush = Brush.radialGradient(
                 colors = listOf(Color.White.copy(alpha = 0.16f), Color.Transparent),
