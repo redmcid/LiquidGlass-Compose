@@ -19,7 +19,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Build AAR and Demo APK
-        run: ./gradlew :liquidglass:assembleRelease :app:assembleDebug
+        run: |
+          chmod +x gradlew
+          ./gradlew :liquidglass:assembleRelease :app:assembleDebug
 
       - name: Upload Assets to Release
         env:
@@ -29,5 +31,4 @@ jobs:
           cp liquidglass/build/outputs/aar/liquidglass-release.aar dist/LiquidGlass-Compose-${{ github.ref_name }}.aar
           cp liquidglass/src/main/java/dev/redmcid/liquidglass/*.kt dist/
           find app/build/outputs/apk/debug -name "*universal*.apk" -exec cp {} dist/LiquidGlass-Demo-${{ github.ref_name }}.apk \;
-          gh release upload ${{ github.ref_name }} dist/* --cl
-          obber
+          gh release upload ${{ github.ref_name }} dist/* --clobber
