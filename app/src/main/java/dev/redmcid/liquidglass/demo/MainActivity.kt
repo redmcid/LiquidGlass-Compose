@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.redmcid.liquidglass.GlassThemeMode
@@ -41,12 +42,27 @@ import dev.redmcid.liquidglass.LiquidGlassTopBar
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { LiquidGlassDemo() }
+        AppLogger.event(this, "MainActivity.onCreate")
+        if (savedInstanceState == null && AppLogger.hasCrash(this)) {
+            startActivity(android.content.Intent(this, CrashActivity::class.java))
+            finish()
+            return
+        }
+        setContent { LiquidGlassDemo(onOpenLogs = {
+            AppLogger.event(this, "Buka log aplikasi")
+            startActivity(android.content.Intent(this, CrashActivity::class.java))
+        }) }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        AppLogger.event(this, "MainActivity.onResume")
     }
 }
 
 @androidx.compose.runtime.Composable
-private fun LiquidGlassDemo() {
+private fun LiquidGlassDemo(onOpenLogs: () -> Unit) {
+    val context = LocalContext.current
     var tier by remember { mutableStateOf(GlassTier.AUTO) }
     var themeMode by remember { mutableStateOf(GlassThemeMode.SYSTEM) }
     var isPlaying by remember { mutableStateOf(false) }
@@ -98,7 +114,10 @@ private fun LiquidGlassDemo() {
                     options = GlassTier.entries.toList(),
                     selected = tier,
                     label = { it.name.lowercase().replaceFirstChar(Char::uppercase) },
-                    onSelected = { tier = it },
+                    onSelected = {
+                        tier = it
+                        AppLogger.event(context, "Tier dipilih: ${it.name}")
+                    },
                 )
                 Text(
                     text = "Tema",
@@ -109,7 +128,10 @@ private fun LiquidGlassDemo() {
                     options = GlassThemeMode.entries.toList(),
                     selected = themeMode,
                     label = { it.name.lowercase().replaceFirstChar(Char::uppercase) },
-                    onSelected = { themeMode = it },
+                    onSelected = {
+                        themeMode = it
+                        AppLogger.event(context, "Tema dipilih: ${it.name}")
+                    },
                 )
 
                 LiquidGlassCard(modifier = Modifier.fillMaxWidth()) {
@@ -161,6 +183,12 @@ private fun LiquidGlassDemo() {
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                 ) {
                     Text(if (isPlaying) "Sedang diputar" else "Coba komponen")
+                }
+                LiquidGlassButton(
+                    onClick = onOpenLogs,
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                ) {
+                    Text("Buka log aplikasi")
                 }
             }
         }
