@@ -24,14 +24,15 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build Release AAR
-        run: ./gradlew :liquidglass:assembleRelease
+      - name: Build Release AAR & Demo APK
+        run: ./gradlew :liquidglass:assembleRelease :app:assembleDebug
 
       - name: Prepare Release Artifacts
         run: |
           mkdir -p release-assets
           cp liquidglass/build/outputs/aar/liquidglass-release.aar release-assets/LiquidGlass-Compose-${{ github.ref_name }}.aar
           cp liquidglass/src/main/java/dev/redmcid/liquidglass/*.kt release-assets/
+          find app/build/outputs/apk/debug -name "*universal*.apk" -exec cp {} release-assets/LiquidGlass-Demo-${{ github.ref_name }}.apk \;
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
