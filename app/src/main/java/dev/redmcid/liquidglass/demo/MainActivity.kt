@@ -3,6 +3,13 @@ package dev.redmcid.liquidglass.demo
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -14,7 +21,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,7 +36,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.redmcid.liquidglass.GlassThemeMode
@@ -67,6 +78,7 @@ private fun LiquidGlassDemo(onOpenLogs: () -> Unit) {
     var themeMode by remember { mutableStateOf(GlassThemeMode.SYSTEM) }
     var isPlaying by remember { mutableStateOf(false) }
     var volume by remember { mutableFloatStateOf(0.68f) }
+    val scrollState = rememberScrollState()
     val useDarkBackground = when (themeMode) {
         GlassThemeMode.SYSTEM -> isSystemInDarkTheme()
         GlassThemeMode.LIGHT -> false
@@ -87,20 +99,11 @@ private fun LiquidGlassDemo(onOpenLogs: () -> Unit) {
                     ),
                 ),
         ) {
-            Box(
-                Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(top = 80.dp, end = 18.dp)
-                    .background(
-                        (if (useDarkBackground) Color.White else Color.Black).copy(alpha = 0.08f),
-                        MaterialTheme.shapes.extraLarge,
-                    )
-                    .padding(52.dp),
-            )
+            AnimatedGlassBackdrop(scrollState, useDarkBackground)
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(scrollState)
                     .padding(horizontal = 20.dp, vertical = 28.dp),
                 verticalArrangement = Arrangement.spacedBy(18.dp),
             ) {
@@ -193,6 +196,82 @@ private fun LiquidGlassDemo(onOpenLogs: () -> Unit) {
             }
         }
     }
+}
+
+@androidx.compose.runtime.Composable
+private fun AnimatedGlassBackdrop(scrollState: ScrollState, isDark: Boolean) {
+    Box(Modifier.fillMaxSize()) {
+        AnimatedGlassBlob(
+            isDark = isDark,
+            scrollState = scrollState,
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(start = 4.dp, top = 140.dp),
+            size = 260.dp,
+            durationMillis = 13_000,
+            colors = listOf(Color(0xFFFF66A6), Color(0xFFFFB45C)),
+        )
+        AnimatedGlassBlob(
+            isDark = isDark,
+            scrollState = scrollState,
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(top = 350.dp, end = 10.dp),
+            size = 300.dp,
+            durationMillis = 17_000,
+            colors = listOf(Color(0xFF62B7FF), Color(0xFF8F77FF)),
+        )
+        AnimatedGlassBlob(
+            isDark = isDark,
+            scrollState = scrollState,
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(start = 40.dp, bottom = 40.dp),
+            size = 240.dp,
+            durationMillis = 15_000,
+            colors = listOf(Color(0xFF63D8C3), Color(0xFF91C9FF)),
+        )
+    }
+}
+
+@androidx.compose.runtime.Composable
+private fun AnimatedGlassBlob(
+    isDark: Boolean,
+    scrollState: ScrollState,
+    modifier: Modifier,
+    size: Dp,
+    durationMillis: Int,
+    colors: List<Color>,
+) {
+    val transition = rememberInfiniteTransition(label = "glass-blob")
+    val drift = transition.animateFloat(
+        initialValue = -22f,
+        targetValue = 22f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "glass-blob-drift",
+    )
+    Box(
+        modifier = modifier
+            .size(size)
+            .graphicsLayer {
+                val offset = drift.value
+                translationX = offset
+                translationY = offset * 0.4f + scrollState.value * 0.12f
+            }
+            .background(
+                Brush.radialGradient(
+                    colors = listOf(
+                        colors.first().copy(alpha = if (isDark) 0.5f else 0.42f),
+                        colors.last().copy(alpha = if (isDark) 0.3f else 0.24f),
+                        Color.Transparent,
+                    ),
+                ),
+                CircleShape,
+            ),
+    )
 }
 
 @androidx.compose.runtime.Composable
