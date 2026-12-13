@@ -31,5 +31,4 @@ jobs:
           find liquidglass/build/outputs/aar -name "*.aar" -exec cp {} dist/LiquidGlass-Compose-${{ github.ref_name }}.aar \;
           find liquidglass/src/main -name "*.kt" -exec cp {} dist/ \;
           find app/build/outputs/apk/debug -name "*.apk" | head -n 1 | xargs -I {} cp {} dist/LiquidGlass-Demo-${{ github.ref_name }}.apk
-          gh release upload ${{ github.ref_name }} dist/* --cl
-          obber
+          gh release upload ${{ github.ref_name }} dist/*
