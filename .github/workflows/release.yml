@@ -28,7 +28,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p dist
-          cp liquidglass/build/outputs/aar/liquidglass-release.aar dist/LiquidGlass-Compose-${{ github.ref_name }}.aar
-          cp liquidglass/src/main/java/dev/redmcid/liquidglass/*.kt dist/
-          find app/build/outputs/apk/debug -name "*universal*.apk" -exec cp {} dist/LiquidGlass-Demo-${{ github.ref_name }}.apk \;
-          gh release upload ${{ github.ref_name }} dist/* --clobber
+          find liquidglass/build/outputs/aar -name "*.aar" -exec cp {} dist/LiquidGlass-Compose-${{ github.ref_name }}.aar \;
+          find liquidglass/src/main -name "*.kt" -exec cp {} dist/ \;
+          find app/build/outputs/apk/debug -name "*.apk" | head -n 1 | xargs -I {} cp {} dist/LiquidGlass-Demo-${{ github.ref_name }}.apk
+          gh release upload ${{ github.ref_name }} dist/* --cl
+          obber
