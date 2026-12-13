@@ -71,7 +71,7 @@ fun LiquidGlassTopBar(
     }
 }
 
-/** A slider with the current Liquid Glass accent color. */
+/** A glass slider with a translucent accent and specular rim. */
 @Composable
 fun LiquidGlassSlider(
     value: Float,
@@ -80,15 +80,17 @@ fun LiquidGlassSlider(
     valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
 ) {
     val palette = LocalGlassPalette.current
-    Slider(
-        value = value,
-        onValueChange = onValueChange,
-        modifier = modifier,
-        valueRange = valueRange,
-        colors = SliderDefaults.colors(
-            thumbColor = palette.accent,
-            activeTrackColor = palette.accent,
-            inactiveTrackColor = palette.secondaryText.copy(alpha = 0.35f),
-        ),
-    )
+    GlassPanel(modifier = modifier, shape = RoundedCornerShape(50)) {
+        Slider(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = Modifier.fillMaxWidth(),
+            valueRange = valueRange,
+            colors = SliderDefaults.colors(
+                thumbColor = palette.accent.copy(alpha = 0.84f),
+                activeTrackColor = palette.accent.copy(alpha = 0.54f),
+                inactiveTrackColor = palette.secondaryText.copy(alpha = 0.28f),
+            ),
+        )
+    }
 }
