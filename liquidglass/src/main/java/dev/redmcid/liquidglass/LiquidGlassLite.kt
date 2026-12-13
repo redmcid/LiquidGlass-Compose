@@ -11,6 +11,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -62,9 +63,9 @@ internal fun GlassEdgeOverlay(
                 size = outline.rect.size,
                 style = edgeStyle,
             )
-            is Outline.Rounded -> drawRoundRect(
+            is Outline.Rounded -> drawPath(
+                path = Path().apply { addRoundRect(outline.roundRect) },
                 brush = edgeBrush,
-                roundRect = outline.roundRect,
                 style = edgeStyle,
             )
             is Outline.Generic -> drawPath(
