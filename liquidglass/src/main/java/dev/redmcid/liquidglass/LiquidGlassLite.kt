@@ -56,6 +56,8 @@ internal fun GlassEdgeOverlay(
 ) {
     val palette = LocalGlassPalette.current
     Canvas(modifier) {
+        if (size.width <= 0f || size.height <= 0f) return@Canvas
+
         val outline = shape.createOutline(size, layoutDirection, this)
         val borderAlpha = if (enhanced) 0.92f else if (palette.isDark) 0.72f else 0.78f
         val edgeBrush = Brush.linearGradient(
@@ -65,13 +67,21 @@ internal fun GlassEdgeOverlay(
             1f to Color.White.copy(alpha = 0.94f),
         )
         drawShapeOutline(outline, edgeBrush, Stroke(width = 1.dp.toPx()))
-        inset(1.5.dp.toPx()) {
-            val innerAlpha = if (enhanced) 0.32f else if (palette.isDark) 0.14f else 0.25f
-            drawShapeOutline(
-                shape.createOutline(size, layoutDirection, this),
-                Brush.linearGradient(listOf(Color.White.copy(alpha = innerAlpha), Color.White.copy(alpha = innerAlpha))),
-                Stroke(width = 0.7.dp.toPx()),
-            )
+        val innerInset = safeInnerRimInset(size.width, size.height, 1.5.dp.toPx())
+        if (innerInset > 0f) {
+            inset(innerInset) {
+                val innerAlpha = if (enhanced) 0.32f else if (palette.isDark) 0.14f else 0.25f
+                drawShapeOutline(
+                    shape.createOutline(size, layoutDirection, this),
+                    Brush.linearGradient(
+                        listOf(
+                            Color.White.copy(alpha = innerAlpha),
+                            Color.White.copy(alpha = innerAlpha),
+                        ),
+                    ),
+                    Stroke(width = 0.7.dp.toPx()),
+                )
+            }
         }
         val glintY = size.height - 1.dp.toPx()
         drawLine(
@@ -91,6 +101,9 @@ internal fun GlassEdgeOverlay(
         )
     }
 }
+
+internal fun safeInnerRimInset(width: Float, height: Float, requestedInset: Float): Float =
+    minOf(requestedInset, width / 4f, height / 4f).coerceAtLeast(0f)
 
 private fun DrawScope.drawShapeOutline(
     outline: Outline,
