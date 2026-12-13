@@ -27,13 +27,11 @@ jobs:
       - name: Build Release AAR
         run: ./gradlew :liquidglass:assembleRelease
 
-      - name: Prepare 4 Release Artifacts
+      - name: Prepare Release Artifacts
         run: |
           mkdir -p release-assets
           cp liquidglass/build/outputs/aar/liquidglass-release.aar release-assets/LiquidGlass-Compose-${{ github.ref_name }}.aar
-          find liquidglass/src/main/java -name "LiquidGlassConfig.kt" -exec cp {} release-assets/ \;
-          find liquidglass/src/main/java -name "LiquidGlassLite.kt" -exec cp {} release-assets/ \;
-          find liquidglass/src/main/java -name "LiquidGlassBasic.kt" -exec cp {} release-assets/ \;
+          cp liquidglass/src/main/java/dev/redmcid/liquidglass/*.kt release-assets/
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
