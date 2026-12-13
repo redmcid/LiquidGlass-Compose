@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 internal fun GlassPanel(
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(24.dp),
+    innerHighlight: Boolean = false,
     content: @androidx.compose.runtime.Composable BoxScope.() -> Unit,
 ) {
     val tier = LocalLiquidGlassConfig.current.tier
@@ -43,6 +44,7 @@ internal fun GlassPanel(
             modifier = Modifier.fillMaxSize(),
             shape = shape,
             enhanced = tier == GlassTier.BASIC,
+            innerHighlight = innerHighlight,
             content = content,
         )
     }

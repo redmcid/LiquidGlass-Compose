@@ -10,7 +10,6 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -38,11 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -105,7 +100,6 @@ private fun LiquidGlassDemo(onOpenLogs: () -> Unit) {
                 ),
         ) {
             AnimatedGlassBackdrop(scrollState, useDarkBackground)
-            DemoContrastDetails(scrollState, useDarkBackground)
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -201,41 +195,6 @@ private fun LiquidGlassDemo(onOpenLogs: () -> Unit) {
                 }
             }
         }
-    }
-}
-
-@androidx.compose.runtime.Composable
-private fun DemoContrastDetails(scrollState: ScrollState, isDark: Boolean) {
-    Box(Modifier.fillMaxSize()) {
-        Canvas(Modifier.fillMaxSize()) {
-            val offsetY = -scrollState.value * 0.16f
-            drawCircle(
-                color = Color(0xFFFF3D81),
-                radius = 30.dp.toPx(),
-                center = Offset(size.width * 0.84f, size.height * 0.3f + offsetY),
-            )
-            drawRoundRect(
-                color = Color(0xFF31C7E8),
-                topLeft = Offset(size.width * 0.08f, size.height * 0.57f + offsetY),
-                size = Size(46.dp.toPx(), 46.dp.toPx()),
-                cornerRadius = CornerRadius(8.dp.toPx()),
-            )
-            drawCircle(
-                color = Color(0xFFFFB52E),
-                radius = 22.dp.toPx(),
-                center = Offset(size.width * 0.88f, size.height * 0.76f + offsetY),
-            )
-        }
-        Text(
-            text = "GLASS",
-            color = if (isDark) Color.White.copy(alpha = 0.72f) else Color(0xFF303640),
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .padding(start = 32.dp, top = 300.dp)
-                .graphicsLayer { translationY = -scrollState.value * 0.16f },
-        )
     }
 }
 
