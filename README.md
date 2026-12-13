@@ -2,8 +2,8 @@
 
 A 100% Kotlin Jetpack Compose theme and component library with an interactive
 showcase app. The library supports Android 8.0 (API 26) and newer, with
-automatic Lite rendering on Android 8–11 and GPU-backed Basic rendering on
-Android 12+.
+automatic Lite rendering on Android 8–11 and enhanced edge lighting on Android
+12+.
 
 ## Modules
 

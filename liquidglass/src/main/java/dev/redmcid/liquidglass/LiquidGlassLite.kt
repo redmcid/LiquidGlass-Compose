@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawOutline
+import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.unit.dp
 
 /** Lightweight layered glass surface for Android 8–11; no GPU blur APIs are used. */
@@ -21,21 +22,26 @@ import androidx.compose.ui.unit.dp
 internal fun LiteGlassSurface(
     modifier: Modifier = Modifier,
     shape: Shape,
+    enhanced: Boolean = false,
     content: @androidx.compose.runtime.Composable BoxScope.() -> Unit,
 ) {
     val palette = LocalGlassPalette.current
-    Box(modifier = modifier.clip(shape).background(palette.surface.copy(alpha = 0.06f))) {
+    val surfaceAlpha = if (palette.isDark) 0.24f else 0.13f
+    Box(modifier = modifier.clip(shape).background(palette.surface.copy(alpha = surfaceAlpha))) {
         Canvas(Modifier.fillMaxSize()) {
             drawRect(
                 Brush.verticalGradient(
-                    0f to palette.highlight.copy(alpha = 0.12f),
-                    0.46f to Color.White.copy(alpha = 0.015f),
-                    0.82f to palette.overlay.copy(alpha = 0.035f),
-                    1f to palette.highlight.copy(alpha = 0.07f),
+                    0f to palette.highlight.copy(
+                        alpha = if (enhanced) 0.24f else if (palette.isDark) 0.16f else 0.28f,
+                    ),
+                    0.12f to Color.White.copy(alpha = if (palette.isDark) 0.04f else 0.12f),
+                    0.5f to Color.Transparent,
+                    0.88f to palette.overlay.copy(alpha = 0.14f),
+                    1f to palette.highlight.copy(alpha = if (palette.isDark) 0.08f else 0.18f),
                 ),
             )
         }
-        GlassEdgeOverlay(shape, Modifier.fillMaxSize())
+        GlassEdgeOverlay(shape, Modifier.fillMaxSize(), enhanced)
         content()
     }
 }
@@ -44,40 +50,45 @@ internal fun LiteGlassSurface(
 internal fun GlassEdgeOverlay(
     shape: Shape,
     modifier: Modifier = Modifier,
+    enhanced: Boolean = false,
 ) {
     val palette = LocalGlassPalette.current
     Canvas(modifier) {
         val outline = shape.createOutline(size, layoutDirection, this)
+        val borderAlpha = if (enhanced) 0.92f else if (palette.isDark) 0.72f else 0.78f
         drawOutline(
             outline = outline,
             brush = Brush.linearGradient(
-                0f to palette.highlight.copy(alpha = 0.72f),
-                0.48f to Color.White.copy(alpha = 0.28f),
-                0.78f to palette.highlight.copy(alpha = 0.46f),
-                1f to Color.White.copy(alpha = 0.82f),
+                0f to palette.highlight.copy(alpha = borderAlpha),
+                0.42f to Color.White.copy(alpha = 0.28f),
+                0.74f to palette.highlight.copy(alpha = 0.5f),
+                1f to Color.White.copy(alpha = 0.94f),
             ),
-            style = Stroke(width = 1.2.dp.toPx()),
+            style = Stroke(width = 1.dp.toPx()),
         )
-        drawRect(
-            brush = Brush.radialGradient(
-                colors = listOf(Color.White.copy(alpha = 0.16f), Color.Transparent),
-                center = Offset(size.width * 0.5f, size.height * 0.98f),
-                radius = size.width * 0.38f,
-            ),
-        )
+        inset(1.5.dp.toPx()) {
+            drawOutline(
+                outline = shape.createOutline(size, layoutDirection, this),
+                color = Color.White.copy(
+                    alpha = if (enhanced) 0.32f else if (palette.isDark) 0.14f else 0.25f,
+                ),
+                style = Stroke(width = 0.7.dp.toPx()),
+            )
+        }
+        val glintY = size.height - 1.dp.toPx()
         drawLine(
             brush = Brush.horizontalGradient(
                 0f to Color.Transparent,
-                0.35f to Color.White.copy(alpha = 0.18f),
-                0.5f to Color.White.copy(alpha = 0.9f),
-                0.65f to Color.White.copy(alpha = 0.18f),
+                0.32f to Color.White.copy(alpha = 0.28f),
+                0.5f to Color.White.copy(alpha = 0.98f),
+                0.68f to Color.White.copy(alpha = 0.28f),
                 1f to Color.Transparent,
-                startX = size.width * 0.3f,
-                endX = size.width * 0.7f,
+                startX = size.width * 0.24f,
+                endX = size.width * 0.76f,
             ),
-            start = Offset(size.width * 0.3f, size.height - 0.8.dp.toPx()),
-            end = Offset(size.width * 0.7f, size.height - 0.8.dp.toPx()),
-            strokeWidth = 1.5.dp.toPx(),
+            start = Offset(size.width * 0.24f, glintY),
+            end = Offset(size.width * 0.76f, glintY),
+            strokeWidth = 1.dp.toPx(),
             cap = StrokeCap.Round,
         )
     }

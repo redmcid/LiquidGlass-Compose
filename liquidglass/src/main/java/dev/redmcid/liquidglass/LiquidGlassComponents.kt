@@ -1,5 +1,6 @@
 package dev.redmcid.liquidglass
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -9,15 +10,20 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -80,17 +86,78 @@ fun LiquidGlassSlider(
     valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
 ) {
     val palette = LocalGlassPalette.current
-    GlassPanel(modifier = modifier, shape = RoundedCornerShape(50)) {
-        Slider(
-            value = value,
-            onValueChange = onValueChange,
-            modifier = Modifier.fillMaxWidth(),
-            valueRange = valueRange,
-            colors = SliderDefaults.colors(
-                thumbColor = palette.accent.copy(alpha = 0.84f),
-                activeTrackColor = palette.accent.copy(alpha = 0.54f),
-                inactiveTrackColor = palette.secondaryText.copy(alpha = 0.28f),
+    Slider(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = modifier,
+        valueRange = valueRange,
+        thumb = { GlassSliderThumb(palette.isDark) },
+        track = { GlassSliderTrack(palette.isDark) },
+    )
+}
+
+@Composable
+private fun GlassSliderTrack(isDark: Boolean) {
+    Canvas(Modifier.fillMaxWidth().height(40.dp)) {
+        val radius = CornerRadius(size.height / 2f)
+        drawRoundRect(
+            color = if (isDark) Color.Black.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.12f),
+            cornerRadius = radius,
+        )
+        drawRoundRect(
+            brush = Brush.verticalGradient(
+                0f to Color.White.copy(alpha = if (isDark) 0.22f else 0.5f),
+                0.45f to Color.White.copy(alpha = 0.025f),
+                1f to Color.White.copy(alpha = if (isDark) 0.12f else 0.3f),
             ),
+            cornerRadius = radius,
+            style = Stroke(width = 1.dp.toPx()),
+        )
+        drawRoundRect(
+            brush = Brush.verticalGradient(
+                0f to Color.White.copy(alpha = 0.16f),
+                1f to Color.Transparent,
+            ),
+            topLeft = Offset(2.dp.toPx(), 2.dp.toPx()),
+            size = Size(
+                size.width - 4.dp.toPx(),
+                size.height - 4.dp.toPx(),
+            ),
+            cornerRadius = CornerRadius(size.height / 2f - 2.dp.toPx()),
+        )
+    }
+}
+
+@Composable
+private fun GlassSliderThumb(isDark: Boolean) {
+    Canvas(Modifier.size(width = 56.dp, height = 36.dp)) {
+        val radius = CornerRadius(size.height / 2f)
+        drawRoundRect(
+            color = if (isDark) {
+                Color(0xFF17191D).copy(alpha = 0.74f)
+            } else {
+                Color.White.copy(alpha = 0.32f)
+            },
+            cornerRadius = radius,
+        )
+        drawRoundRect(
+            brush = Brush.verticalGradient(
+                0f to Color.White.copy(alpha = if (isDark) 0.2f else 0.55f),
+                0.42f to Color.White.copy(alpha = 0.025f),
+                1f to Color.White.copy(alpha = 0.18f),
+            ),
+            cornerRadius = radius,
+            style = Stroke(width = 1.dp.toPx()),
+        )
+        drawLine(
+            brush = Brush.horizontalGradient(
+                0f to Color.Transparent,
+                0.5f to Color.White.copy(alpha = 0.88f),
+                1f to Color.Transparent,
+            ),
+            start = Offset(size.width * 0.2f, size.height - 1.dp.toPx()),
+            end = Offset(size.width * 0.8f, size.height - 1.dp.toPx()),
+            strokeWidth = 1.dp.toPx(),
         )
     }
 }

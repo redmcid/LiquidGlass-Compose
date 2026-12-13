@@ -19,7 +19,7 @@ enum class GlassTier {
     AUTO,
     /** Uses layered simulated glass without GPU blur. */
     LITE,
-    /** Uses GPU blur when supported, otherwise safely falls back to LITE. */
+    /** Uses stronger edge lighting and a subtle shadow; falls back to LITE below API 31. */
     BASIC,
 }
 
@@ -52,17 +52,19 @@ internal data class GlassPalette(
     val secondaryText: Color,
     val highlight: Color,
     val accent: Color,
+    val isDark: Boolean,
 )
 
 internal val LocalLiquidGlassConfig = staticCompositionLocalOf { LiquidGlassConfig() }
 internal val LocalGlassPalette = staticCompositionLocalOf {
     GlassPalette(
-        surface = Color.White.copy(alpha = 0.62f),
+        surface = Color.White,
         overlay = Color.White.copy(alpha = 0.22f),
         text = Color(0xFF18202D),
         secondaryText = Color(0xFF526071),
-        highlight = Color.White.copy(alpha = 0.86f),
+        highlight = Color.White,
         accent = Color(0xFF5067D9),
+        isDark = false,
     )
 }
 
@@ -96,21 +98,23 @@ fun LiquidGlassTheme(
 
     val palette = if (useDarkColors) {
         GlassPalette(
-            surface = Color(0xFF17202E).copy(alpha = 0.72f),
-            overlay = Color(0xFF71809A).copy(alpha = 0.14f),
+            surface = Color(0xFF111317),
+            overlay = Color(0xFFBAC2D0).copy(alpha = 0.12f),
             text = Color(0xFFF4F7FF),
             secondaryText = Color(0xFFB7C0D2),
-            highlight = Color(0xFFDCE6FF).copy(alpha = 0.52f),
+            highlight = Color.White,
             accent = Color(0xFF9BAEFF),
+            isDark = true,
         )
     } else {
         GlassPalette(
-            surface = Color(0xFFF9FBFF).copy(alpha = 0.68f),
-            overlay = Color.White.copy(alpha = 0.30f),
+            surface = Color.White,
+            overlay = Color(0xFF40434A).copy(alpha = 0.06f),
             text = Color(0xFF18202D),
             secondaryText = Color(0xFF526071),
-            highlight = Color.White.copy(alpha = 0.94f),
+            highlight = Color.White,
             accent = Color(0xFF5067D9),
+            isDark = false,
         )
     }
     val materialColors = if (useDarkColors) darkColorScheme() else lightColorScheme()
