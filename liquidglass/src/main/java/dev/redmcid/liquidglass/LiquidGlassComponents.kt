@@ -1,6 +1,12 @@
 package dev.redmcid.liquidglass
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -11,12 +17,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -25,6 +33,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -52,10 +61,27 @@ fun LiquidGlassButton(
     enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit,
 ) {
-    GlassPanel(modifier = modifier, shape = RoundedCornerShape(18.dp)) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed = interactionSource.collectIsPressedAsState().value
+    val scale = animateFloatAsState(
+        targetValue = if (isPressed) 0.94f else 1f,
+        animationSpec = spring(
+            dampingRatio = 0.45f,
+            stiffness = Spring.StiffnessMediumLow,
+        ),
+        label = "liquid-glass-button-scale",
+    )
+    GlassPanel(
+        modifier = modifier.graphicsLayer {
+            scaleX = scale.value
+            scaleY = scale.value
+        },
+        shape = RoundedCornerShape(18.dp),
+    ) {
         TextButton(
             onClick = onClick,
             enabled = enabled,
+            interactionSource = interactionSource,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
             content = content,
         )
@@ -132,11 +158,18 @@ private fun GlassSliderTrack(isDark: Boolean) {
 
 @Composable
 private fun GlassSliderThumb(isDark: Boolean) {
-    Canvas(Modifier.size(width = 56.dp, height = 36.dp)) {
+    val thumbModifier = if (isDark) {
+        Modifier
+            .size(width = 56.dp, height = 36.dp)
+            .border(1.dp, Color.White.copy(alpha = 0.6f), CircleShape)
+    } else {
+        Modifier.size(width = 56.dp, height = 36.dp)
+    }
+    Canvas(thumbModifier) {
         val radius = CornerRadius(size.height / 2f)
         drawRoundRect(
             color = if (isDark) {
-                Color(0xFF17191D).copy(alpha = 0.74f)
+                Color.White.copy(alpha = 0.35f)
             } else {
                 Color(0xFF66758C).copy(alpha = 0.55f)
             },
