@@ -1,9 +1,8 @@
 name: Release Library Assets
 
 on:
-  push:
-    tags:
-      - 'v*'
+  release:
+    types: [published]
 
 permissions:
   contents: write
@@ -12,31 +11,23 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
+      - uses: gradle/actions/setup-gradle@v4
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Build Release AAR & Demo APK
+      - name: Build AAR and Demo APK
         run: ./gradlew :liquidglass:assembleRelease :app:assembleDebug
 
-      - name: Prepare Release Artifacts
+      - name: Upload Assets to Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          mkdir -p release-assets
-          cp liquidglass/build/outputs/aar/liquidglass-release.aar release-assets/LiquidGlass-Compose-${{ github.ref_name }}.aar
-          cp liquidglass/src/main/java/dev/redmcid/liquidglass/*.kt release-assets/
-          find app/build/outputs/apk/debug -name "*universal*.apk" -exec cp {} release-assets/LiquidGlass-Demo-${{ github.ref_name }}.apk \;
-
-      - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          files: release-assets/*
-          generate_release_not
-          es: true
+          mkdir -p dist
+          cp liquidglass/build/outputs/aar/liquidglass-release.aar dist/LiquidGlass-Compose-${{ github.ref_name }}.aar
+          cp liquidglass/src/main/java/dev/redmcid/liquidglass/*.kt dist/
+          find app/build/outputs/apk/debug -name "*universal*.apk" -exec cp {} dist/LiquidGlass-Demo-${{ github.ref_name }}.apk \;
+          gh release upload ${{ github.ref_name }} dist/* --cl
+          obber
